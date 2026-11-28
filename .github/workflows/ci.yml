@@ -1,0 +1,23 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv run --with ruff ruff check .
+      - run: |
+          uv run python -c "
+          from app.atlas import ask
+          r = ask('What is hybrid retrieval?')
+          assert not r['refused'] and r['freshness'], r
+          r2 = ask('What is the capital of France?')
+          assert r2['refused'], r2
+          print('atlas ok: answered with freshness', r['freshness'], '| refused out-of-scope')
+          "
