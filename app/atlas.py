@@ -75,7 +75,7 @@ def _bm25(query: str) -> list[tuple[float, int]]:
 
 
 def _rerank(query: str, scored: list[tuple[float, int]]) -> list[dict]:
-    q = set(t for t in _tok(query) if t not in _STOP)
+    q = {t for t in _tok(query) if t not in _STOP}
     out = []
     for s, i in scored:
         doc = DOCS[i]
